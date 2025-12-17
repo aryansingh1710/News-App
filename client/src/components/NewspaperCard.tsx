@@ -1,4 +1,4 @@
-import { ExternalLink, ChevronRight } from "lucide-react";
+import { ExternalLink, ChevronRight, AlertTriangle } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -14,6 +14,7 @@ export interface Newspaper {
   logo: string;
   color: string;
   headlines: Headline[];
+  error?: string;
 }
 
 interface NewspaperCardProps {
@@ -23,6 +24,7 @@ interface NewspaperCardProps {
 
 export default function NewspaperCard({ newspaper, onClick }: NewspaperCardProps) {
   const previewHeadlines = newspaper.headlines.slice(0, 3);
+  const hasError = newspaper.error || newspaper.headlines.length === 0;
 
   return (
     <Card 
@@ -46,37 +48,48 @@ export default function NewspaperCard({ newspaper, onClick }: NewspaperCardProps
         </h2>
       </div>
 
-      <ul className="space-y-3 mb-4">
-        {previewHeadlines.map((headline, index) => (
-          <li 
-            key={index}
-            className="flex items-start gap-2"
-          >
-            <ChevronRight className="w-4 h-4 mt-1 text-muted-foreground flex-shrink-0" />
-            <span 
-              className="text-sm text-foreground line-clamp-2"
-              data-testid={`text-headline-preview-${newspaper.id}-${index}`}
-            >
-              {headline.title}
-            </span>
-          </li>
-        ))}
-      </ul>
+      {hasError ? (
+        <div className="flex flex-col items-center justify-center py-6 text-center">
+          <AlertTriangle className="w-8 h-8 text-muted-foreground mb-2" />
+          <p className="text-sm text-muted-foreground">
+            {newspaper.error || "No headlines available"}
+          </p>
+        </div>
+      ) : (
+        <>
+          <ul className="space-y-3 mb-4">
+            {previewHeadlines.map((headline, index) => (
+              <li 
+                key={index}
+                className="flex items-start gap-2"
+              >
+                <ChevronRight className="w-4 h-4 mt-1 text-muted-foreground flex-shrink-0" />
+                <span 
+                  className="text-sm text-foreground line-clamp-2"
+                  data-testid={`text-headline-preview-${newspaper.id}-${index}`}
+                >
+                  {headline.title}
+                </span>
+              </li>
+            ))}
+          </ul>
 
-      <div className="flex items-center justify-between pt-2 border-t border-border">
-        <span className="text-xs text-muted-foreground">
-          {newspaper.headlines.length} headlines
-        </span>
-        <Button 
-          variant="ghost" 
-          size="sm"
-          className="text-primary"
-          data-testid={`button-view-all-${newspaper.id}`}
-        >
-          View All
-          <ExternalLink className="w-3 h-3 ml-1" />
-        </Button>
-      </div>
+          <div className="flex items-center justify-between pt-2 border-t border-border">
+            <span className="text-xs text-muted-foreground">
+              {newspaper.headlines.length} headlines
+            </span>
+            <Button 
+              variant="ghost" 
+              size="sm"
+              className="text-primary"
+              data-testid={`button-view-all-${newspaper.id}`}
+            >
+              View All
+              <ExternalLink className="w-3 h-3 ml-1" />
+            </Button>
+          </div>
+        </>
+      )}
     </Card>
   );
 }
